@@ -1,0 +1,29 @@
+# Local backups & private competition reports (never push)
+_local_archive/
+*.docx
+*.pdf
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Local YOLOv5 clone (if placed inside repo root for offline inference)
+yolov5/
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+build/
+dist/
+*.egg-info/
+
+# IDE & OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
