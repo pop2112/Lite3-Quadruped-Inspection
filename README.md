@@ -54,9 +54,13 @@ flowchart LR
 
 1. **ROI 裁剪与圆心提取**：将 `watch` 检测框裁剪为局部 ROI，经灰度化与 `5×5` 高斯滤波后执行霍夫梯度圆检测，获取表盘圆心 $(c_x, c_y)$ 与半径 $r$（校验指针中心距圆心不超过 $1.2r$）。
 2. **基准校准与归一化**：分别计算指针中心 $(p_x, p_y)$ 与基准星标 $(s_x, s_y)$ 相对圆心的极角：
-   $$\theta_{\text{pointer}} = \operatorname{atan2}(p_y - c_y,\; p_x - c_x)\cdot\frac{180}{\pi}, \qquad \theta_{\text{base}} = \operatorname{atan2}(s_y - c_y,\; s_x - c_x)\cdot\frac{180}{\pi}$$
+
+   $$
+   \theta_{\mathrm{pointer}} = \mathrm{atan2}(p_y - c_y,\; p_x - c_x) \cdot \frac{180}{\pi}, \qquad \theta_{\mathrm{base}} = \mathrm{atan2}(s_y - c_y,\; s_x - c_x) \cdot \frac{180}{\pi}
+   $$
+
    扣除机械零位偏置 $\Delta\theta = 50^\circ$ 后归一化至 $[0^\circ, 360^\circ)$。
-3. **零点防跳变与量程映射**：将 $(340^\circ, 360^\circ)$ 吸附为 $0^\circ$ 防止零位附近角度跳变，按 $0^\circ\text{–}270^\circ$ 有效量程线性映射至归一化读数 $v \in [0, 1]$：
+3. **零点防跳变与量程映射**：将 $(340^\circ, 360^\circ)$ 吸附为 $0^\circ$ 防止零位附近角度跳变，按 $0^\circ \sim 270^\circ$ 有效量程线性映射至归一化读数 $v \in [0, 1]$：
    - $0.0 \le v < 0.3$ → **`异常:偏低`**（黄色区间）
    - $0.3 \le v < 0.7$ → **`正常`**（绿色区间）
    - $0.7 \le v \le 1.0$ → **`异常:偏高`**（红色区间）
@@ -108,7 +112,7 @@ Lite3-Quadruped-Inspection/
 
 ### 2. 小样本防过拟合训练策略与实测表现
 
-基于赛场实采 **500 张** 多光照/多距离（$\ge 1\text{m}$）/多倾角原图 + OpenCV 旋转、非等比拉伸、高斯/运动模糊扩增 **3,000 张** 样本，基于 `yolov5s.pt` 迁移训练（`AdamW`、`lr0=0.001` 余弦退火、`weight_decay=1e-4`、`MixUp=30%`、冻结骨干前 `10%` 层、`Patience=40` 早停、最大 `300` Epochs）：
+基于赛场实采 **500 张** 多光照/多距离（≥ 1 m）/多倾角原图 + OpenCV 旋转、非等比拉伸、高斯/运动模糊扩增 **3,000 张** 样本，基于 `yolov5s.pt` 迁移训练（`AdamW`、`lr0=0.001` 余弦退火、`weight_decay=1e-4`、`MixUp=30%`、冻结骨干前 `10%` 层、`Patience=40` 早停、最大 `300` Epochs）：
 
 | 评估项 | 实测指标 |
 | :--- | :--- |
@@ -178,7 +182,7 @@ cp .env.example .env
 
 ## 绝影 Lite3 UDP 控制指令速查
 
-`src/control/lite3_controller.py` 采用小端序 12 字节二进制报文 `struct.pack("<3i", code, value, cmd_type)`，轴控制指令需以 **$\ge 20\text{Hz}$**（默认间隔 `0.05s`）持续发送：
+`src/control/lite3_controller.py` 采用小端序 12 字节二进制报文 `struct.pack("<3i", code, value, cmd_type)`，轴控制指令需以 **≥ 20 Hz**（默认间隔 `0.05s`）持续发送：
 
 | 功能动作 | 指令码 (`code`) | 默认参数值 (`value`) | 方法名 |
 | :--- | :---: | :---: | :--- |
